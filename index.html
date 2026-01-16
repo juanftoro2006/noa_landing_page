@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NoA | Diagnostic Interface</title>
+    <style>
+        :root {
+            --bg-color: #0a0a0b;
+            --card-bg: #141416;
+            --text-main: #f5f5f7;
+            --text-muted: #a1a1aa;
+            --accent: #00a8ff;
+            --accent-glow: rgba(0, 168, 255, 0.2);
+            --border: #27272a;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin: 0 0 10px 0;
+            background: linear-gradient(to right, #fff, #a1a1aa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .config-panel {
+            background: rgba(0, 168, 255, 0.05);
+            border: 1px solid var(--accent);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .form-section {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 25px;
+        }
+
+        h3 {
+            margin-top: 0;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            font-weight: 500;
+            color: var(--accent);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 1rem;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        button.submit-btn {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        button.submit-btn:hover {
+            opacity: 0.9;
+        }
+
+        button.submit-btn:active {
+            transform: scale(0.98);
+        }
+
+        .status-message {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            display: none;
+        }
+
+        .success { background: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px solid #10b981; }
+        .error { background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid #ef4444; }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>NoA Operations Console</h1>
+            <p class="subtitle">Generador de Blueprints Estratégicos</p>
+        </header>
+
+        <div class="config-panel">
+            <label for="webhookUrl">🔗 Tu Webhook de n8n (Production URL):</label>
+            <input type="text" id="webhookUrl" placeholder="https://tu-instancia.n8n.cloud/webhook/noa-diagnostic" value="">
+            <small style="color: var(--text-muted); display: block; margin-top: 5px;">Pega aquí la URL de tu nodo "Webhook" en n8n.</small>
+        </div>
+
+        <form id="diagnosticForm">
+            
+            <!-- Contacto -->
+            <div class="form-section">
+                <h3>👤 Información de Contacto</h3>
+                <div class="grid">
+                    <div class="form-group">
+                        <label>Nombre Completo</label>
+                        <input type="text" name="fullName" required placeholder="Juan Pérez">
+                    </div>
+                    <div class="form-group">
+                        <label>Email Corporativo</label>
+                        <input type="email" name="email" required placeholder="juan@empresa.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Empresa</label>
+                        <input type="text" name="company" required placeholder="Acme Corp">
+                    </div>
+                    <div class="form-group">
+                        <label>Rol / Cargo</label>
+                        <input type="text" name="role" required placeholder="CEO">
+                    </div>
+                    <div class="form-group">
+                        <label>País</label>
+                        <input type="text" name="country" required placeholder="Colombia">
+                    </div>
+                    <div class="form-group">
+                        <label>Idioma del Reporte</label>
+                        <select name="language">
+                            <option value="es">Español</option>
+                            <option value="en">English</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Diagnóstico -->
+            <div class="form-section">
+                <h3>📊 Diagnóstico Empresarial</h3>
+                <div class="grid">
+                    <div class="form-group">
+                        <label>Tamaño de Empresa</label>
+                        <select name="companySize">
+                            <option value="1-10">1-10 empleados</option>
+                            <option value="11-50">11-50 empleados</option>
+                            <option value="51-200">51-200 empleados</option>
+                            <option value="200+">200+ empleados</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Industria</label>
+                        <input type="text" name="industry" required placeholder="E-commerce, Real Estate, Legal...">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Nivel de Madurez Digital</label>
+                        <select name="digitalMaturity">
+                            <option value="Bajo - Procesos manuales, mucho papel/excel">Bajo - Procesos manuales</option>
+                            <option value="Medio - Usamos algunas herramientas pero no están conectadas">Medio - Herramientas desconectadas</option>
+                            <option value="Alto - Tenemos CRM y algunas automatizaciones">Alto - CRM y Automatización básica</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group full-width">
+                        <label>Áreas con Mayor Fricción (Separa con comas)</label>
+                        <input type="text" name="frictionAreas" placeholder="Ventas, Atención al Cliente, Facturación" required>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>Problemas Centrales</label>
+                        <textarea name="coreProblems" rows="3" placeholder="Perdemos muchos leads por responder tarde. El equipo está saturado con tareas repetitivas." required></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Objetivos -->
+            <div class="form-section">
+                <h3>🚀 Objetivos y Futuro</h3>
+                <div class="grid">
+                    <div class="form-group full-width">
+                        <label>Soluciones que buscan (Separa con comas)</label>
+                        <input type="text" name="solutionsNeeded" placeholder="Chatbots, Email Marketing, Dashboards">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Canales Actuales</label>
+                        <input type="text" name="channelsUsed" placeholder="Instagram, WhatsApp, Email, Web">
+                    </div>
+                    <div class="form-group">
+                        <label>Objetivo Principal</label>
+                        <input type="text" name="primaryObjective" placeholder="Aumentar ventas un 20%">
+                    </div>
+                    <div class="form-group">
+                        <label>Nivel de Urgencia</label>
+                        <select name="urgencyLevel">
+                            <option value="Alto - Necesitamos esto ayer">Alto 🔥</option>
+                            <option value="Medio - Para el próximo trimestre">Medio 📅</option>
+                            <option value="Bajo - Solo explorando">Bajo 🔍</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Rango de Presupuesto (USD)</label>
+                        <select name="budget">
+                            <option value="$1,000 - $3,000">$1k - $3k USD</option>
+                            <option value="$3,000 - $10,000">$3k - $10k USD</option>
+                            <option value="$10,000+">$10k+ USD</option>
+                        </select>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>¿Cuál sería tu automatización soñada?</label>
+                        <textarea name="dreamAutomation" rows="2" placeholder="Un sistema que agende citas solo y cobre sin que yo intervenga."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">Generar Blueprint con IA ✨</button>
+            <div id="statusMsg" class="status-message"></div>
+
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('diagnosticForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const webhookUrl = document.getElementById('webhookUrl').value.trim();
+            const btn = document.getElementById('submitBtn');
+            const msg = document.getElementById('statusMsg');
+
+            if (!webhookUrl) {
+                alert('⚠️ Por favor ingresa la URL de tu Webhook de n8n arriba.');
+                document.getElementById('webhookUrl').focus();
+                return;
+            }
+
+            // Preparar datos con la estructura exacta que espera n8n
+            const formData = new FormData(e.target);
+            const data = {
+                contact: {
+                    fullName: formData.get('fullName'),
+                    email: formData.get('email'),
+                    company: formData.get('company'),
+                    role: formData.get('role'),
+                    country: formData.get('country')
+                },
+                metadata: {
+                    language: formData.get('language')
+                },
+                diagnostic: {
+                    companySize: formData.get('companySize'),
+                    industry: formData.get('industry'),
+                    digitalMaturity: formData.get('digitalMaturity'),
+                    frictionAreas: formData.get('frictionAreas').split(',').map(s => s.trim()),
+                    coreProblems: [formData.get('coreProblems')], // Envolver en array
+                    solutionsNeeded: formData.get('solutionsNeeded').split(',').map(s => s.trim()),
+                    channelsUsed: formData.get('channelsUsed').split(',').map(s => s.trim()),
+                    primaryObjective: formData.get('primaryObjective'),
+                    urgencyLevel: formData.get('urgencyLevel'),
+                    budget: formData.get('budget'),
+                    dreamAutomation: formData.get('dreamAutomation')
+                }
+            };
+
+            // UI Loading
+            btn.innerHTML = '⚡ Procesando con NoA...';
+            btn.style.opacity = '0.7';
+            msg.style.display = 'none';
+
+            try {
+                // Enviar a n8n
+                const response = await fetch(webhookUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    msg.textContent = '✅ Blueprint generado exitosamente. Revisa tu email.';
+                    msg.className = 'status-message success';
+                    msg.style.display = 'block';
+                    btn.innerHTML = 'Generar Otro Blueprint';
+                } else {
+                    throw new Error('Server responded with ' + response.status);
+                }
+            } catch (error) {
+                console.error(error);
+                msg.textContent = '❌ Error al conectar con n8n. Verifica la URL y que el workflow esté activo.';
+                msg.className = 'status-message error';
+                msg.style.display = 'block';
+                btn.innerHTML = 'Reintentar';
+            } finally {
+                btn.style.opacity = '1';
+            }
+        });
+    </script>
+</body>
+</html>

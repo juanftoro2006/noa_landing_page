@@ -1,0 +1,346 @@
+{
+    "name": "NoA Blueprint Generator",
+    "nodes": [
+        {
+            "parameters": {
+                "httpMethod": "POST",
+                "path": "noa-diagnostic",
+                "options": {}
+            },
+            "id": "webhook-trigger",
+            "name": "Webhook - Diagnostic Form",
+            "type": "n8n-nodes-base.webhook",
+            "typeVersion": 2,
+            "position": [
+                250,
+                300
+            ],
+            "webhookId": "noa-diagnostic"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "contact-name",
+                            "name": "contactName",
+                            "value": "={{ $json.body.contact.fullName }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "contact-email",
+                            "name": "contactEmail",
+                            "value": "={{ $json.body.contact.email }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "company",
+                            "name": "company",
+                            "value": "={{ $json.body.contact.company }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "role",
+                            "name": "role",
+                            "value": "={{ $json.body.contact.role }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "country",
+                            "name": "country",
+                            "value": "={{ $json.body.contact.country }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "language",
+                            "name": "language",
+                            "value": "={{ $json.body.metadata.language }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "company-size",
+                            "name": "companySize",
+                            "value": "={{ $json.body.diagnostic.companySize }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "industry",
+                            "name": "industry",
+                            "value": "={{ $json.body.diagnostic.industry }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "maturity",
+                            "name": "digitalMaturity",
+                            "value": "={{ $json.body.diagnostic.digitalMaturity }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "friction-areas",
+                            "name": "frictionAreas",
+                            "value": "={{ $json.body.diagnostic.frictionAreas.join(', ') }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "problems",
+                            "name": "coreProblems",
+                            "value": "={{ $json.body.diagnostic.coreProblems.join(', ') }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "solutions",
+                            "name": "solutionsNeeded",
+                            "value": "={{ $json.body.diagnostic.solutionsNeeded.join(', ') }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "channels",
+                            "name": "channelsUsed",
+                            "value": "={{ $json.body.diagnostic.channelsUsed.join(', ') }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "objective",
+                            "name": "primaryObjective",
+                            "value": "={{ $json.body.diagnostic.primaryObjective }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "urgency",
+                            "name": "urgencyLevel",
+                            "value": "={{ $json.body.diagnostic.urgencyLevel }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "budget",
+                            "name": "budget",
+                            "value": "={{ $json.body.diagnostic.budget }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "dream",
+                            "name": "dreamAutomation",
+                            "value": "={{ $json.body.diagnostic.dreamAutomation || 'Not specified' }}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "id": "extract-data",
+            "name": "Extract Form Data",
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                470,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "model": "gpt-4o",
+                "options": {
+                    "temperature": 0.7,
+                    "maxTokens": 4000
+                },
+                "messages": {
+                    "values": [
+                        {
+                            "content": "You are NoA (Neuronal Operations Assistant), an expert AI & Automation strategist. Generate personalized AI Blueprints for businesses based on diagnostic data.\n\nYour blueprints should be:\n- Professional and executive-level\n- Action-oriented with clear recommendations\n- Structured with measurable outcomes\n- Written in {{ $json.language === 'es' ? 'Spanish' : 'English' }}\n\nGenerate a comprehensive AI Blueprint in HTML format (for email) with the following sections:\n\n1. Executive Summary\n2. Digital Maturity Assessment\n3. Identified Automation Opportunities (based on friction areas)\n4. Recommended AI Agents & Solutions\n5. Proposed System Architecture\n6. Implementation Roadmap (phases)\n7. Timeline Estimation\n8. Investment Recommendation (based on their budget range)\n9. Suggested Engagement Model\n10. Next Steps\n\nUse professional HTML styling with inline CSS. Use a dark theme (#0a0a0b background, #f5f5f7 text, #00a8ff accent color).",
+                            "role": "system"
+                        },
+                        {
+                            "content": "Generate the AI Blueprint for this client:\n\n**Contact Information:**\n- Name: {{ $json.contactName }}\n- Company: {{ $json.company }}\n- Role: {{ $json.role }}\n- Country: {{ $json.country }}\n\n**Company Context:**\n- Size: {{ $json.companySize }} employees\n- Industry: {{ $json.industry }}\n- Digital Maturity: {{ $json.digitalMaturity }}\n\n**Business Friction:**\n- Areas with most friction: {{ $json.frictionAreas }}\n- Core problems: {{ $json.coreProblems }}\n\n**AI & Automation Interest:**\n- Solutions needed: {{ $json.solutionsNeeded }}\n- Channels used: {{ $json.channelsUsed }}\n\n**Business Goals:**\n- Primary objective: {{ $json.primaryObjective }}\n- Urgency: {{ $json.urgencyLevel }}\n\n**Budget Range:** {{ $json.budget }}\n\n**Dream Automation:** {{ $json.dreamAutomation }}\n\nGenerate a complete, professional AI Blueprint HTML document.",
+                            "role": "user"
+                        }
+                    ]
+                }
+            },
+            "id": "openai-blueprint",
+            "name": "Generate Blueprint with AI",
+            "type": "@n8n/n8n-nodes-langchain.openAi",
+            "typeVersion": 1.8,
+            "position": [
+                690,
+                300
+            ],
+            "credentials": {
+                "openAiApi": {
+                    "id": "REPLACE_WITH_YOUR_OPENAI_CREDENTIAL_ID",
+                    "name": "OpenAI API"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "blueprint-html",
+                            "name": "blueprintHtml",
+                            "value": "={{ $json.message.content }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "subject-line",
+                            "name": "emailSubject",
+                            "value": "={{ $('Extract Form Data').item.json.language === 'es' ? 'Tu Blueprint NoA Personalizado — ' + $('Extract Form Data').item.json.company : 'Your Personalized NoA Blueprint — ' + $('Extract Form Data').item.json.company }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "recipient",
+                            "name": "recipientEmail",
+                            "value": "={{ $('Extract Form Data').item.json.contactEmail }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "recipient-name",
+                            "name": "recipientName",
+                            "value": "={{ $('Extract Form Data').item.json.contactName }}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "id": "prepare-email",
+            "name": "Prepare Email Data",
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                910,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "sendTo": "={{ $json.recipientEmail }}",
+                "subject": "={{ $json.emailSubject }}",
+                "emailType": "html",
+                "message": "={{ $json.blueprintHtml }}",
+                "options": {}
+            },
+            "id": "send-email",
+            "name": "Send Blueprint Email",
+            "type": "n8n-nodes-base.gmail",
+            "typeVersion": 2.1,
+            "position": [
+                1130,
+                300
+            ],
+            "credentials": {
+                "gmailOAuth2": {
+                    "id": "REPLACE_WITH_YOUR_GMAIL_CREDENTIAL_ID",
+                    "name": "Gmail OAuth2"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "channel": "#leads",
+                "text": "🎯 *New NoA Diagnostic Completed*\n\n*Contact:* {{ $('Extract Form Data').item.json.contactName }}\n*Company:* {{ $('Extract Form Data').item.json.company }}\n*Email:* {{ $('Extract Form Data').item.json.contactEmail }}\n*Role:* {{ $('Extract Form Data').item.json.role }}\n*Country:* {{ $('Extract Form Data').item.json.country }}\n\n*Budget:* {{ $('Extract Form Data').item.json.budget }}\n*Urgency:* {{ $('Extract Form Data').item.json.urgencyLevel }}\n*Objective:* {{ $('Extract Form Data').item.json.primaryObjective }}\n\n✅ Blueprint sent to email",
+                "otherOptions": {}
+            },
+            "id": "slack-notification",
+            "name": "Notify Team (Slack)",
+            "type": "n8n-nodes-base.slack",
+            "typeVersion": 2.2,
+            "position": [
+                1130,
+                500
+            ],
+            "credentials": {
+                "slackApi": {
+                    "id": "REPLACE_WITH_YOUR_SLACK_CREDENTIAL_ID",
+                    "name": "Slack API"
+                }
+            }
+        },
+        {
+            "parameters": {},
+            "id": "respond-webhook",
+            "name": "Respond to Webhook",
+            "type": "n8n-nodes-base.respondToWebhook",
+            "typeVersion": 1.1,
+            "position": [
+                1350,
+                300
+            ]
+        }
+    ],
+    "connections": {
+        "Webhook - Diagnostic Form": {
+            "main": [
+                [
+                    {
+                        "node": "Extract Form Data",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Extract Form Data": {
+            "main": [
+                [
+                    {
+                        "node": "Generate Blueprint with AI",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Generate Blueprint with AI": {
+            "main": [
+                [
+                    {
+                        "node": "Prepare Email Data",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Prepare Email Data": {
+            "main": [
+                [
+                    {
+                        "node": "Send Blueprint Email",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Notify Team (Slack)",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Send Blueprint Email": {
+            "main": [
+                [
+                    {
+                        "node": "Respond to Webhook",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "settings": {
+        "executionOrder": "v1"
+    },
+    "staticData": null,
+    "tags": [
+        {
+            "name": "NoA",
+            "createdAt": "2026-01-10T00:00:00.000Z",
+            "updatedAt": "2026-01-10T00:00:00.000Z"
+        }
+    ],
+    "triggerCount": 0,
+    "pinData": {}
+}
